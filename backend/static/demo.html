@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <script>
+    // Guard against external scripts/extensions that call SmartWidget.register on demo page
+    window.SmartWidget = window.SmartWidget || {};
+    if (typeof window.SmartWidget.register !== 'function') {
+      window.SmartWidget.register = function(){ return null; };
+    }
+    // Suppress noisy extension-origin errors about register on demo page
+    window.addEventListener('error', function(e){
+      const msg = String(e && e.message || '');
+      if (msg.includes("reading 'register'") || msg.includes('reading "register"')) {
+        e.preventDefault();
+        return false;
+      }
+    }, true);
+  </script>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>SmartWidget Preview</title>
+  <link rel="icon" type="image/svg+xml" href="/smartwidget/static/favicon.svg"/>
+  <link rel="alternate icon" href="/smartwidget/static/favicon.ico"/>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; padding: 0; }
+    body { font-family: system-ui, Arial, sans-serif; background: #f8fafc; color: #334155; }
+    h2 { font-size: 18px; color: #64748b; font-weight: 400; margin: 0 0 8px; padding: 16px 16px 0; }
+  </style>
+</head>
+<body>
+  <h2>Предпросмотр виджета</h2>
+  <script>
+    const base = window.location.pathname.replace(/\/static\/demo\.html.*/, "");
+    const backend = window.location.origin + (base || "");
+    let _script = null;
+
+    // Читаем edge_offset из URL параметра ?eo=
+    const _urlEO = parseInt(new URLSearchParams(window.location.search).get('eo') || '0', 10) || null;
+
+    function loadWidget(cfg) {
+      if (cfg) {
+        cfg.position = "right";
+        if (_urlEO) cfg.edge_offset = _urlEO;
+      }
+      if (_script) { _script.remove(); _script = null; }
+      document.querySelectorAll(".gcw-root").forEach(el => el.remove());
+      if (window.__SW_MOUNTED__) window.__SW_MOUNTED__ = {};
+      const s = document.createElement("script");
+      s.src = backend + "/static/widget.js?v=" + Date.now();
+      s.setAttribute("data-backend", backend);
+      if (cfg) {
+        const set = (attr, val) => { if (val !== undefined && val !== null && val !== "") s.setAttribute(attr, val); };
+        set("data-title",        cfg.title);
+        set("data-subtitle",     cfg.subtitle);
+        set("data-phone",        cfg.phone);
+        set("data-primary-color",cfg.primary_color);
+        set("data-btn-color",    cfg.btn_color);
+        if (cfg.telegram_url  !== undefined) s.setAttribute("data-telegram",  cfg.telegram_url  || "");
+        if (cfg.whatsapp_url  !== undefined) s.setAttribute("data-whatsapp",  cfg.whatsapp_url  || "");
+        if (cfg.viber_url     !== undefined) s.setAttribute("data-viber",     cfg.viber_url     || "");
+        if (cfg.vk_url        !== undefined) s.setAttribute("data-vk",        cfg.vk_url        || "");
+        set("data-welcome",      cfg.welcome);
+        set("data-position",     cfg.position);
+        set("data-edge-offset",  cfg.edge_offset);
+        set("data-avatar",       cfg.avatar_url);
+        set("data-icon",         cfg.icon);
+        if (cfg.chips && cfg.chips.length) s.setAttribute("data-chips", JSON.stringify(cfg.chips));
+        if (cfg.msng_tg    === false) s.setAttribute("data-msng-tg",    "false");
+        if (cfg.msng_wa    === false) s.setAttribute("data-msng-wa",    "false");
+        if (cfg.msng_viber === true)  s.setAttribute("data-msng-viber", "true");
+        if (cfg.msng_vk    === true)  s.setAttribute("data-msng-vk",    "true");
+        if (cfg.msng_max   === true)  s.setAttribute("data-msng-max",   "true");
+      }
+      document.head.appendChild(s);
+      _script = s;
+    }
+
+    let _pendingCfg = null;
+    function _tryApply(cfg) {
+      const root = document.querySelector(".gcw-root");
+      if (root && window._gcwApplyColors) {
+        window._gcwApplyColors(cfg);
+        _pendingCfg = null;
+      } else {
+        _pendingCfg = cfg;
+        setTimeout(() => { if (_pendingCfg) _tryApply(_pendingCfg); }, 100);
+      }
+    }
+    window.addEventListener("message", function(e) {
+      if (e.data && e.data.type === "SW_UPDATE_CONFIG") {
+        _tryApply(e.data.config);
+      }
+    });
+
+    // Динамически задаём right для панели на основе ?eo= параметра
+    function applyPanelRight() {
+      const eo = parseInt(new URLSearchParams(window.location.search).get('eo') || '0', 10);
+      if (!eo) return;
+      const style = document.createElement('style');
+      style.textContent = '.gcw-panel { right: ' + eo + 'px !important; } .gcw-launcher-wrap { right: ' + Math.max(15, eo - 10) + 'px !important; }';
+      document.head.appendChild(style);
+    }
+    applyPanelRight();
+
+    (async function() {
+      try {
+        const r = await fetch(backend + "/api/widget-config?t=" + Date.now());
+        const data = await r.json();
+        loadWidget(data.settings || {});
+      } catch(ez) {
+        loadWidget(null);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Virtual env
+venv/
+.venv/
+
+# Secrets
+.env
+.env.local
+.env.production
+
+# Runtime data
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+
+# Temporary/backups
+*.bak
+*.bak_*
+*_backup/
+
