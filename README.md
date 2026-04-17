@@ -75,6 +75,11 @@ See `docs/ARCHITECTURE.md`.
 - Health/static/config HTTP checks
 - Smoke script execution
 
+## Deployment & Ops
+- On-prem guide: `docs/DEPLOY_ONPREM.md`
+- Cloud guide: `docs/DEPLOY_CLOUD.md`
+- Operations runbook: `docs/OPERATIONS_RUNBOOK.md`
+
 ## License
 This repository is distributed under a proprietary showcase license.
 See `LICENSE`.
