@@ -67,6 +67,14 @@ See `docs/ARCHITECTURE.md`.
 - Screenshot guide: `docs/SCREENSHOT_GUIDE.md`
 - Embed examples: `docs/EMBED_EXAMPLES.md`
 
+## CI
+- Workflow: `.github/workflows/showcase-ci.yml`
+- Checks:
+- Python syntax/compile for core backend modules
+- Local app boot
+- Health/static/config HTTP checks
+- Smoke script execution
+
 ## License
 This repository is distributed under a proprietary showcase license.
 See `LICENSE`.

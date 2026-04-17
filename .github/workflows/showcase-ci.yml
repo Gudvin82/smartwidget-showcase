@@ -1,0 +1,55 @@
+name: Showcase CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Prepare env
+        run: |
+          cp .env.example .env
+          echo "SHOWCASE_SANDBOX=1" >> .env
+          echo "ADMIN_LOGIN=admin" >> .env
+          echo "ADMIN_PASSWORD=admin123" >> .env
+          echo "ADMIN_TOKEN=ci_admin_token" >> .env
+          echo "JWT_SECRET=ci_jwt_secret_for_checks_only" >> .env
+
+      - name: Syntax check
+        run: |
+          python -m py_compile main.py
+          python -m py_compile routers/admin.py routers/chat.py routers/leads.py
+          python -m py_compile services/db.py services/llm.py services/telegram.py
+
+      - name: Run app and smoke
+        run: |
+          nohup uvicorn main:app --host 127.0.0.1 --port 8002 >/tmp/smartwidget_ci.log 2>&1 &
+          sleep 5
+          curl -fsS http://127.0.0.1:8002/health >/tmp/health.json
+          curl -fsS http://127.0.0.1:8002/static/demo.html >/tmp/demo.html
+          curl -fsS http://127.0.0.1:8002/static/admin.html >/tmp/admin.html
+          curl -fsS http://127.0.0.1:8002/api/widget-config >/tmp/widget_config.json
+          bash scripts/smoke_e2e.sh
+
