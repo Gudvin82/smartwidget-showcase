@@ -63,3 +63,5 @@ See `docs/ARCHITECTURE.md`.
 ## License
 This repository is distributed under a proprietary showcase license.
 See `LICENSE`.
+
+Additional usage terms: `NOTICE`, `docs/SHOWCASE_TERMS.md`.
