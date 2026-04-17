@@ -60,6 +60,13 @@ Open:
 ## Architecture
 See `docs/ARCHITECTURE.md`.
 
+## Reviewer / Partner Flow
+- Demo script: `docs/DEMO_PLAYBOOK.md`
+- Review checklist: `docs/REVIEW_CHECKLIST.md`
+- Feature matrix: `docs/FEATURE_MATRIX.md`
+- Screenshot guide: `docs/SCREENSHOT_GUIDE.md`
+- Embed examples: `docs/EMBED_EXAMPLES.md`
+
 ## License
 This repository is distributed under a proprietary showcase license.
 See `LICENSE`.
